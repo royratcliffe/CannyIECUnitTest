@@ -10,6 +10,7 @@ VAR
 	consHeap                : CANNY.ConsHeap;
 	head                    : CANNY.CONS_REG;
 	tail                    : CANNY.CONS_REG;
+	second                  : CANNY.CONS_REG;
 	i                       : UINT;
 	cell_adr                : POINTER TO CANNY.ConsCell;
 END_VAR
@@ -17,8 +18,9 @@ END_VAR
 (* --- Implementation --- *)
 head := consHeap.collect();
 xAssert := TM.Assert_USint_Equal(THIS^, 1, head, "First allocation");
-tail := consHeap.collect();
-xAssert := TM.Assert_USint_Equal(THIS^, 2, tail, "Second allocation");
+second := consHeap.collect();
+xAssert := TM.Assert_USint_Equal(THIS^, 2, second, "Second allocation");
+tail := second;
 
 xAssert := TM.Assert_Bool_IsTrue(
 	context := THIS^,
@@ -34,9 +36,9 @@ xAssert := TM.Assert_Bool_IsFalse(
 	wsErrorMsg := "CONS_NIL is not a cons cell");
 
 consHeap.rplaca(head := head, a := 16#55);
-consHeap.rplacd(head := head, d := tail);
+consHeap.rplacd(head := head, d := second);
 xAssert := TM.Assert_USint_Equal(THIS^, 16#55, consHeap.car(head := head), "Read car");
-xAssert := TM.Assert_USint_Equal(THIS^, tail, consHeap.cdr(head := head), "Read cdr");
+xAssert := TM.Assert_USint_Equal(THIS^, second, consHeap.cdr(head := head), "Read cdr");
 
 consHeap.cons(tail := tail, head := head);
 xAssert := TM.Assert_USint_Equal(THIS^, head, tail, "Cons updates the list head");
@@ -49,19 +51,19 @@ xAssert := TM.Assert_USint_Equal(
 xAssert := TM.Assert_USint_Equal(
 	THIS^, CANNY.CONS_NIL, consHeap.cdr(head := CANNY.CONS_NIL), "Invalid cdr read");
 
-consHeap.rplaca(head := tail, a := 16#CC);
+consHeap.rplaca(head := second, a := 16#CC);
 consHeap.garbage(head := CANNY.CONS_NIL);
 consHeap.garbage(head := head);
 xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := head), "Garbage clears car");
 xAssert := TM.Assert_USint_Equal(THIS^, 3, consHeap.cdr(head := head), "Garbage links to the free list");
-consHeap.garbage(head := tail);
-xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := tail), "Garbage clears a second car");
-xAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := tail), "Garbage prepends a cell");
+consHeap.garbage(head := second);
+xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := second), "Garbage clears a second car");
+xAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := second), "Garbage prepends a cell");
 consHeap.garbage(head := head);
-xAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := tail), "Duplicate garbage is ignored");
+xAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := second), "Duplicate garbage is ignored");
 
 head := consHeap.collect();
-xAssert := TM.Assert_USint_Equal(THIS^, 2, head, "Collect returns the free-list head");
+xAssert := TM.Assert_USint_Equal(THIS^, second, head, "Collect returns the free-list head");
 xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := head), "Collect clears car");
 xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := head), "Collect clears cdr");
 head := consHeap.collect();
