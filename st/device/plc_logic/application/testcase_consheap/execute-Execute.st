@@ -66,9 +66,9 @@ xAssert := TM.Assert_USint_Equal(THIS^, 3, head, "Collect preserves the remainin
 (* Reinitialise the heap so the exhaustion check starts with every register available. *)
 xInitialised          := consHeap.FB_Init(bInitRetains := FALSE, bInCopyCode := FALSE);
 xAssert               := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := xInitialised, wsErrorMsg := "FB_Init should succeed");
-xAllRegistersReturned := TRUE;
 
 (* Drain the full heap and verify that each register is returned once in order. *)
+xAllRegistersReturned := TRUE;
 FOR i := 1 TO CANNY.CONS_MAX DO
 	head := consHeap.collect();
 
