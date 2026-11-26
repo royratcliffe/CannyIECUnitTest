@@ -20,6 +20,7 @@ head    := consHeap.collect();
 xAssert := TM.Assert_USint_Equal(THIS^, 1, head, "First allocation");
 second  := consHeap.collect();
 xAssert := TM.Assert_USint_Equal(THIS^, 2, second, "Second allocation");
+(* Keep the cell register: cons updates its VAR_IN_OUT list head. *)
 tail    := second;
 xAssert := TM.Assert_Bool_IsTrue(context     := THIS^,
 	                             actualValue := consHeap.consp(head := head, cell_adr => cell_adr),
@@ -41,6 +42,8 @@ consHeap.rplaca(head := CANNY.CONS_NIL, a := 16#AA);
 consHeap.rplacd(head := CANNY.CONS_NIL, d := 16#BB);
 xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := CANNY.CONS_NIL), "Invalid car read");
 xAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := CANNY.CONS_NIL), "Invalid cdr read");
+
+(* Return both cells, then free the first again while it is behind the free-list head. *)
 consHeap.rplaca(head := second, a := 16#CC);
 consHeap.garbage(head := CANNY.CONS_NIL);
 consHeap.garbage(head := head);
@@ -61,10 +64,13 @@ xAssert               := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.c
 xAssert               := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := head), "Reused cell cdr is clear");
 head                  := consHeap.collect();
 xAssert               := TM.Assert_USint_Equal(THIS^, 3, head, "Collect preserves the remaining free list");
+
+(* Reinitialise the heap so the exhaustion check starts with every register available. *)
 xInitialised          := consHeap.FB_Init(bInitRetains := FALSE, bInCopyCode := FALSE);
 xAssert               := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := xInitialised, wsErrorMsg := "FB_Init should succeed");
 xAllRegistersReturned := TRUE;
 
+(* Drain the full heap and verify that each register is returned once in order. *)
 FOR i := 1 TO CANNY.CONS_MAX DO
 	head := consHeap.collect();
 
