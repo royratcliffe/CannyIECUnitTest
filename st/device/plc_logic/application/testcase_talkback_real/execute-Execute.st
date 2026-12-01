@@ -4,7 +4,6 @@ VAR_OUTPUT
 	iErrorCode : INT;
 END_VAR
 VAR
-	fbTalkBack   : CANNY.Talkback_REAL;
 	xAllAccepted : BOOL;
 	xAssert      : BOOL;
 	i            : UINT;
