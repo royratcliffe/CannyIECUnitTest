@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)69a20849-a5f0-4f3b-96bf-3fec40dd33ff",
+          "ParentGuid": "(Guid)6eb5c736-3980-40ed-a8e4-2bb5575d550e",
+          "Name": "(string)Execute",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)head    := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 1, head, \"First allocation\");\nsecond  := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 2, second, \"Second allocation\");\nthird   := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 3, third, \"Third allocation\");\nfourth  := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 4, fourth, \"Fourth allocation\");\nfifth   := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 5, fifth, \"Fifth allocation\");\n(* Keep the cell register: cons updates its VAR_IN_OUT list head. *)\ntail    := second;\nxAssert := TM.Assert_Bool_IsTrue(context     := THIS^,\n\t                             actualValue := consHeap.consp(head := head, cell_adr => cell_adr),\n\t                             wsErrorMsg  := \"Allocated register should identify a cons cell\");\n\nxAssert := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := cell_adr <> 0, wsErrorMsg := \"Valid register should return a cell pointer\");\nxAssert := TM.Assert_Bool_IsFalse(context     := THIS^,\n\t                              actualValue := consHeap.consp(head := CANNY.CONS_NIL, cell_adr => cell_adr),\n\t                              wsErrorMsg  := \"CONS_NIL is not a cons cell\");\n\nconsHeap.rplaca(head := head, a := 16#55);\nconsHeap.rplacd(head := head, d := second);\nxAssert := TM.Assert_USint_Equal(THIS^, 16#55, consHeap.car(head := head), \"Read car\");\nxAssert := TM.Assert_USint_Equal(THIS^, second, consHeap.cdr(head := head), \"Read cdr\");\nconsHeap.cons(tail := tail, head := head);\nxAssert := TM.Assert_USint_Equal(THIS^, head, tail, \"Cons updates the list head\");\nxAssert := TM.Assert_USint_Equal(THIS^, 2, consHeap.cdr(head := head), \"Cons links the previous head\");\n\n(* Append to an empty list replaces its head with the supplied tail. *)\nemptyHead := CANNY.CONS_NIL;\nconsHeap.append(head := emptyHead, tail := fifth);\nxAssert := TM.Assert_USint_Equal(THIS^, fifth, emptyHead, \"Append initialises an empty list\");\n\n(* Append a chain to a non-empty list after its last cell. *)\nconsHeap.rplacd(head := third, d := fourth);\nconsHeap.append(head := head, tail := third);\nxAssert := TM.Assert_USint_Equal(THIS^, second, consHeap.cdr(head := head), \"Append preserves the existing prefix\");\nxAssert := TM.Assert_USint_Equal(THIS^, third, consHeap.cdr(head := second), \"Append links the tail after the last cell\");\nxAssert := TM.Assert_USint_Equal(THIS^, fourth, consHeap.cdr(head := third), \"Append preserves the supplied tail chain\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := fourth), \"Appended chain ends at CONS_NIL\");\n\nconsHeap.rplaca(head := CANNY.CONS_NIL, a := 16#AA);\nconsHeap.rplacd(head := CANNY.CONS_NIL, d := 16#BB);\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := CANNY.CONS_NIL), \"Invalid car read\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := CANNY.CONS_NIL), \"Invalid cdr read\");\n(* Return both cells, then free the first again while it is behind the free-list head. *)\nconsHeap.rplaca(head := second, a := 16#CC);\nconsHeap.garbage(head := CANNY.CONS_NIL);\nconsHeap.garbage(head := head);\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := head), \"Garbage clears car\");\nxAssert := TM.Assert_USint_Equal(THIS^, 6, consHeap.cdr(head := head), \"Garbage links to the free list\");\nconsHeap.garbage(head := second);\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := second), \"Garbage clears a second car\");\nxAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := second), \"Garbage prepends a cell\");\nconsHeap.garbage(head := head);\nxAssert := TM.Assert_USint_Equal(THIS^, head, consHeap.cdr(head := second), \"Duplicate garbage is ignored\");\nhead    := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, second, head, \"Collect returns the free-list head\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := head), \"Collect clears car\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := head), \"Collect clears cdr\");\nhead    := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 1, head, \"Collect returns the next free cell\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.car(head := head), \"Reused cell car is clear\");\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, consHeap.cdr(head := head), \"Reused cell cdr is clear\");\nhead    := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, 6, head, \"Collect preserves the remaining free list\");\n(* Reinitialise the heap so the exhaustion check starts with every register available. *)\nxInitialised          := consHeap.FB_Init(bInitRetains := FALSE, bInCopyCode := FALSE);\nxAssert               := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := xInitialised, wsErrorMsg := \"FB_Init should succeed\");\n\n(* Drain the full heap and verify that each register is returned once in order. *)\nxAllRegistersReturned := TRUE;\nFOR i := 1 TO CANNY.CONS_MAX DO\n\thead := consHeap.collect();\n\n\tIF head <> TO_USINT(i) THEN\n\t\txAllRegistersReturned := FALSE;\n\tEND_IF\nEND_FOR\n\nxAssert :=\n\tTM.Assert_Bool_IsTrue(context := THIS^, actualValue := xAllRegistersReturned, wsErrorMsg := \"Collect should return each register exactly once in order\");\n\nxAssert := TM.Assert_Bool_IsTrue(context     := THIS^,\n\t                             actualValue := consHeap.consp(head := CANNY.CONS_MAX, cell_adr => cell_adr),\n\t                             wsErrorMsg  := \"The maximum register should be valid\");\n\nxAssert := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := cell_adr <> 0, wsErrorMsg := \"The maximum register should return a cell pointer\");\nhead    := consHeap.collect();\nxAssert := TM.Assert_USint_Equal(THIS^, CANNY.CONS_NIL, head, \"Collect returns CONS_NIL when exhausted\");\nExecute := TRUE;\n",
+                  "LineInfoPersistence": "(string)69a20849-a5f0-4f3b-96bf-3fec40dd33ff_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)METHOD PROTECTED Execute : BOOL\nVAR_OUTPUT\n\tiErrorCode : INT;\nEND_VAR\nVAR\n\txAssert               : BOOL;\n\txAllRegistersReturned : BOOL;\n\txInitialised          : BOOL;\n\tconsHeap              : CANNY.ConsHeap;\n\thead                  : CANNY.CONS_REG;\n\ttail                  : CANNY.CONS_REG;\n\tsecond                : CANNY.CONS_REG;\n\tthird                 : CANNY.CONS_REG;\n\tfourth                : CANNY.CONS_REG;\n\tfifth                 : CANNY.CONS_REG;\n\temptyHead             : CANNY.CONS_REG;\n\ti                     : UINT;\n\tcell_adr              : POINTER TO CANNY.ConsCell;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)69a20849-a5f0-4f3b-96bf-3fec40dd33ff_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}
