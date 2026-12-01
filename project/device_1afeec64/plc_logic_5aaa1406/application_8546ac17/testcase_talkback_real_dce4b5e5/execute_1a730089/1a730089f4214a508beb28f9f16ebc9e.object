@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)1a730089-f421-4a50-8beb-28f9f16ebc9e",
+          "ParentGuid": "(Guid)dce4b5e5-461f-435b-a746-72f8997067f3",
+          "Name": "(string)Execute",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)IF NOT TM.Assert_UDInt_Equal(context := THIS^, 0, fbTalkBack.usageLimit, wsErrorMsg := \"Default usage limit\") THEN\n\tRETURN;\nEND_IF\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.Acc(1.0), wsErrorMsg := \"Accept first sample\") THEN\n\tRETURN;\nEND_IF\n\n(* EN gates capping without preventing samples from being accumulated. *)\nfbTalkBack(EN := FALSE, usageLimit := 0);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Disabled talkback does not cap\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 0);\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Zero limit caps pending samples\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 0);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Zero limit does not cap an empty buffer\") THEN\n\tRETURN;\nEND_IF\n\n(* A buffer at its limit is unchanged; lowering the limit caps it once. *)\nxAssert := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.Acc(2.0), wsErrorMsg := \"Accept second sample\");\n\nIF NOT xAssert THEN\n\tRETURN;\nEND_IF\n\nxAssert := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.Acc(3.0), wsErrorMsg := \"Accept third sample\");\n\nIF NOT xAssert THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 2);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Samples at the limit are retained\") THEN\n\tRETURN;\nEND_IF\n\nxAssert := TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.Acc(4.0), wsErrorMsg := \"Accept sample beyond the limit\");\n\nIF NOT xAssert THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 2);\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Excess samples are capped\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 2);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Capping to the limit happens once\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 1);\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Reducing the limit caps again\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 1);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Reduced limit is stable\") THEN\n\tRETURN;\nEND_IF\n\n(* The fixed-size backing buffer accepts new samples by capping its oldest entry. *)\nxAllAccepted := TRUE;\n\nFOR i := 1 TO 130 DO\n\tIF NOT fbTalkBack.Acc(UINT_TO_REAL(i)) THEN\n\t\txAllAccepted := FALSE;\n\tEND_IF\nEND_FOR\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := xAllAccepted, wsErrorMsg := \"Accept samples beyond buffer capacity\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 128);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Capacity auto-capping leaves 128 samples\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 127);\n\nIF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Lowering the limit below capacity caps\") THEN\n\tRETURN;\nEND_IF\n\nfbTalkBack(EN := TRUE, usageLimit := 127);\n\nIF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := \"Capacity remains at the reduced limit\") THEN\n\tRETURN;\nEND_IF\n\nExecute := TRUE;\n",
+                  "LineInfoPersistence": "(string)1a730089-f421-4a50-8beb-28f9f16ebc9e_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)METHOD PROTECTED Execute : BOOL\nVAR_OUTPUT\n\tiErrorCode : INT;\nEND_VAR\nVAR\n\tfbTalkBack   : CANNY.TalkBack_REAL;\n\txAllAccepted : BOOL;\n\txAssert      : BOOL;\n\ti            : UINT;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)1a730089-f421-4a50-8beb-28f9f16ebc9e_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}
