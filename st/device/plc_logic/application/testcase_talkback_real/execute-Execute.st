@@ -4,6 +4,7 @@ VAR_OUTPUT
 	iErrorCode : INT;
 END_VAR
 VAR
+	fbTalkBack   : CANNY.Talkback_REAL;
 	xAllAccepted : BOOL;
 	xAssert      : BOOL;
 	i            : UINT;
@@ -25,6 +26,10 @@ IF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, w
 	RETURN;
 END_IF
 
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 0, fbTalkBack.usageLimit, wsErrorMsg := "Disabled talkback retains zero limit") THEN
+	RETURN;
+END_IF
+
 fbTalkBack(EN := TRUE, usageLimit := 0);
 
 IF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Zero limit caps pending samples") THEN
@@ -34,6 +39,10 @@ END_IF
 fbTalkBack(EN := TRUE, usageLimit := 0);
 
 IF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Zero limit does not cap an empty buffer") THEN
+	RETURN;
+END_IF
+
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 0, fbTalkBack.usageLimit, wsErrorMsg := "Zero limit is retained") THEN
 	RETURN;
 END_IF
 
@@ -53,6 +62,10 @@ END_IF
 fbTalkBack(EN := TRUE, usageLimit := 2);
 
 IF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Samples at the limit are retained") THEN
+	RETURN;
+END_IF
+
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 2, fbTalkBack.usageLimit, wsErrorMsg := "Two-sample limit is retained") THEN
 	RETURN;
 END_IF
 
@@ -77,6 +90,10 @@ END_IF
 fbTalkBack(EN := TRUE, usageLimit := 1);
 
 IF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Reducing the limit caps again") THEN
+	RETURN;
+END_IF
+
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 1, fbTalkBack.usageLimit, wsErrorMsg := "Reduced limit is retained") THEN
 	RETURN;
 END_IF
 
@@ -105,6 +122,10 @@ IF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, w
 	RETURN;
 END_IF
 
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 128, fbTalkBack.usageLimit, wsErrorMsg := "Capacity limit is reported") THEN
+	RETURN;
+END_IF
+
 fbTalkBack(EN := TRUE, usageLimit := 127);
 
 IF NOT TM.Assert_Bool_IsTrue(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Lowering the limit below capacity caps") THEN
@@ -114,6 +135,10 @@ END_IF
 fbTalkBack(EN := TRUE, usageLimit := 127);
 
 IF NOT TM.Assert_Bool_IsFalse(context := THIS^, actualValue := fbTalkBack.ENO, wsErrorMsg := "Capacity remains at the reduced limit") THEN
+	RETURN;
+END_IF
+
+IF NOT TM.Assert_UDInt_Equal(context := THIS^, 127, fbTalkBack.usageLimit, wsErrorMsg := "Reduced capacity limit is retained") THEN
 	RETURN;
 END_IF
 
