@@ -987,7 +987,7 @@
                                   "LValue": "(bool)False",
                                   "Boolean": "(bool)False",
                                   "IsInstance": "(bool)True",
-                                  "Id": "(long)160"
+                                  "Id": "(long)166"
                                 }
                               },
                               "OutputItems": {
@@ -1106,6 +1106,28 @@
                                           "IsInstance": "(bool)False",
                                           "Id": "(long)104"
                                         }
+                                      },
+                                      {
+                                        "@Type": "c9b2f165",
+                                        "@Value": {
+                                          "Operand": "(string)",
+                                          "Type": null,
+                                          "Comment": "(string)",
+                                          "SymbolComment": "(string)",
+                                          "Address": "(string)",
+                                          "Flags": {
+                                            "@Type": "668066f2",
+                                            "@Value": {
+                                              "Flags": "(int)0",
+                                              "Fixed": "(bool)False",
+                                              "Extensible": "(bool)False"
+                                            }
+                                          },
+                                          "LValue": "(bool)True",
+                                          "Boolean": "(bool)False",
+                                          "IsInstance": "(bool)False",
+                                          "Id": "(long)168"
+                                        }
                                       }
                                     ]
                                   }
@@ -1211,7 +1233,8 @@
                                       "(string)xError",
                                       "(string)xAborted",
                                       "(string)xFinished",
-                                      "(string)sInfo"
+                                      "(string)sInfo",
+                                      "(string)fbTalkBack"
                                     ]
                                   },
                                   "Types": {
@@ -1222,7 +1245,8 @@
                                       "(string)BOOL",
                                       "(string)BOOL",
                                       "(string)BOOL",
-                                      "(string)WSTRING(Constants.WSTRING_LENGTH)"
+                                      "(string)WSTRING(Constants.WSTRING_LENGTH)",
+                                      "(string)CANNY.TalkBack_REAL"
                                     ]
                                   }
                                 }
@@ -1236,7 +1260,7 @@
                               "STSnippet": null,
                               "ContainsExtensibleInputs": "(bool)False",
                               "ProvidesSTSnippet": "(bool)False",
-                              "Id": "(long)161"
+                              "Id": "(long)167"
                             }
                           }
                         ]
@@ -1266,7 +1290,7 @@
               }
             }
           },
-          "UniqueIdGenerator": "(string)161",
+          "UniqueIdGenerator": "(string)168",
           "POULevel": {
             "@Type": "8e575c5b:Enum",
             "@Value": "Standard"
