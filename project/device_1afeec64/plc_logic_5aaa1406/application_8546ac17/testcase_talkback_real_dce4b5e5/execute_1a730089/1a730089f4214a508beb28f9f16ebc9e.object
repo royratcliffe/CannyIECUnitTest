@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD PROTECTED Execute : BOOL\nVAR_OUTPUT\n\tiErrorCode : INT;\nEND_VAR\nVAR\n\tfbTalkBack   : CANNY.TalkBack_REAL;\n\txAllAccepted : BOOL;\n\txAssert      : BOOL;\n\ti            : UINT;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD PROTECTED Execute : BOOL\nVAR_OUTPUT\n\tiErrorCode : INT;\nEND_VAR\nVAR\n\tfbTalkBack   : CANNY.Talkback_REAL;\n\txAllAccepted : BOOL;\n\txAssert      : BOOL;\n\ti            : UINT;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)1a730089-f421-4a50-8beb-28f9f16ebc9e_Decl_LineIds"
                 }
               }
